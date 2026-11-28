@@ -2,6 +2,7 @@ package com.gencand.gencand_api.service;
 
 import com.gencand.gencand_api.entity.TokenUsuario;
 import com.gencand.gencand_api.entity.Usuario;
+import com.gencand.gencand_api.repository.PlataformaRepository;
 import com.gencand.gencand_api.repository.TokenUsuarioRepository;
 import com.gencand.gencand_api.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,6 +34,7 @@ import static org.mockito.Mockito.*;
 class AuthServiceTest {
 
     @Mock private UsuarioRepository usuarioRepository;
+    @Mock private PlataformaRepository plataformaRepository;
     @Mock private TokenUsuarioRepository tokenUsuarioRepository;
     @Mock private PasswordEncoder passwordEncoder;
     @Mock private JwtEncoder jwtEncoder;
@@ -42,7 +44,7 @@ class AuthServiceTest {
 
     @BeforeEach
     void setUp() {
-        authService = new AuthService(usuarioRepository, tokenUsuarioRepository,
+        authService = new AuthService(usuarioRepository, plataformaRepository, tokenUsuarioRepository,
                 passwordEncoder, jwtEncoder, eventPublisher);
     }
 
