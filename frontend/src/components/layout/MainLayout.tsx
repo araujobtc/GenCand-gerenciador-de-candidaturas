@@ -43,7 +43,8 @@ export default function MainLayout({ title, actions, backTo, children }: MainLay
     <div className={`${styles.shell} ${expandido ? styles.expanded : ''}`}>
       <aside className={styles.sidebar} aria-label="Menu lateral">
         <Link to="/painel" className={styles.brand} aria-label="GenCand — ir para o Painel">
-          <img className={styles.brandIcon} src="/logo-gencand-icone.svg" alt="" />
+          <img className={`styles.brandIcon  ${styles.onLight}`} src="/logo-gencand-icone.svg" alt="" />
+          <img className={`styles.brandIcon ${styles.onDark}`} src="/logo-gencand-icone-branco.svg" alt="" />
           <img className={`${styles.brandFull} ${styles.onLight}`} src="/logo-gencand.svg" alt="" />
           <img className={`${styles.brandFull} ${styles.onDark}`} src="/logo-gencand-branco.svg" alt="" />
         </Link>
