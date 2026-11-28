@@ -84,15 +84,12 @@ public class AuthService {
     }
 
     private void criarPlataformasPadrao(Usuario usuario) {
-        // "Hire" é incluída sem domínio até que o endereço oficial seja definido.
-        // Assim, evitamos associar vagas a um domínio incorreto.
         String[][] plataformas = {
                 {"Gupy", "https://gupy.io"},
                 {"LinkedIn", "https://www.linkedin.com"},
                 {"Vagas.com", "https://www.vagas.com.br"},
                 {"Glassdoor", "https://www.glassdoor.com"},
                 {"Indeed", "https://br.indeed.com"},
-                {"Hire", null},
                 {"InHire", "https://inhire.com.br"}
         };
 
