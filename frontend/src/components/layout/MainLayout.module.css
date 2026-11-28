@@ -54,7 +54,7 @@
 
 /* Variante local do tema claro para CSS Modules */
 .onLight {
-  display: initial;
+  --logo-theme-variant: light;
 }
 
 /* Logo padrão: tema claro */
