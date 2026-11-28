@@ -3,6 +3,7 @@ package com.gencand.gencand_api.service;
 import com.gencand.gencand_api.dto.response.AuthResponse;
 import com.gencand.gencand_api.entity.TokenUsuario;
 import com.gencand.gencand_api.entity.Usuario;
+import com.gencand.gencand_api.repository.PlataformaRepository;
 import com.gencand.gencand_api.repository.TokenUsuarioRepository;
 import com.gencand.gencand_api.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -42,6 +43,7 @@ public class AuthService {
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final UsuarioRepository usuarioRepository;
+    private final PlataformaRepository plataformaRepository;
     private final TokenUsuarioRepository tokenUsuarioRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtEncoder jwtEncoder;
@@ -67,6 +69,7 @@ public class AuthService {
             usuario.setSenhaHash(passwordEncoder.encode(senha));
             usuario.setEmailConfirmado(false);
             usuario = usuarioRepository.saveAndFlush(usuario);
+            criarPlataformasPadrao(usuario);
             criarTokenEAgendarEmail(usuario, TIPO_CONFIRMACAO_EMAIL);
         } else {
             // Mantém custo de BCrypt semelhante ao caminho de criação e não revela
@@ -78,6 +81,30 @@ public class AuthService {
         }
 
         return ResultadoRegistro.SOLICITACAO_RECEBIDA;
+    }
+
+    private void criarPlataformasPadrao(Usuario usuario) {
+        // "Hire" é incluída sem domínio até que o endereço oficial seja definido.
+        // Assim, evitamos associar vagas a um domínio incorreto.
+        String[][] plataformas = {
+                {"Gupy", "https://gupy.io"},
+                {"LinkedIn", "https://www.linkedin.com"},
+                {"Vagas.com", "https://www.vagas.com.br"},
+                {"Glassdoor", "https://www.glassdoor.com"},
+                {"Indeed", "https://br.indeed.com"},
+                {"Hire", null},
+                {"InHire", "https://inhire.com.br"}
+        };
+
+        for (String[] dados : plataformas) {
+            com.gencand.gencand_api.entity.Plataforma plataforma =
+                    new com.gencand.gencand_api.entity.Plataforma();
+            plataforma.setUsuario(usuario);
+            plataforma.setNome(dados[0]);
+            plataforma.setDominio(dados[1]);
+            plataforma.setOculta(false);
+            plataformaRepository.save(plataforma);
+        }
     }
 
     @Transactional
