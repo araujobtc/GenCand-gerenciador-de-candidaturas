@@ -10,7 +10,7 @@ import EditarCandidaturaPage from '../pages/EditarCandidaturaPage'
 import PainelPage from '../pages/PainelPage'
 import PlataformasPage from '../pages/PlataformasPage'
 import CurriculosPage from '../pages/CurriculosPage'
-import ConfiguracoesPage from '../pages/ConfiguracoesPage'
+import ConfiguracoesPage from '../pages/ConfiguracoesPage'\nimport ImportarLinkedInPage from '../pages/ImportarLinkedInPage'
 import DetalhesCandidaturaPage from '../pages/DetalhesCandidaturaPage'
 import RotaPrivada from './RotaPrivada'
 
@@ -27,7 +27,7 @@ function AppRoutes() {
   <Route path="/redefinir-senha" element={<RotaPublica><RecuperarSenhaPage /></RotaPublica>} />
   <Route element={<RotaPrivada />}>
    <Route path="/painel" element={<PainelPage />} />
-   <Route path="/candidaturas" element={<CandidaturasPage />} />
+   <Route path="/candidaturas" element={<CandidaturasPage />} />\n   <Route path="/importar/linkedin" element={<ImportarLinkedInPage />} />
    <Route path="/candidaturas/nova" element={<NovaCandidaturaPage />} />
    <Route path="/candidaturas/:id" element={<DetalhesCandidaturaPage />} />
    <Route path="/candidaturas/:id/editar" element={<EditarCandidaturaPage />} />

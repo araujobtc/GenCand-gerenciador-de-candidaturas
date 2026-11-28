@@ -19,5 +19,5 @@ public interface PlataformaRepository extends JpaRepository<Plataforma, UUID> {
     // Reconhecimento da plataforma pelo dominio do link da vaga.
     Optional<Plataforma> findByUsuarioIdAndDominioIgnoreCase(UUID usuarioId, String dominio);
 
-    boolean existsByUsuarioIdAndNomeIgnoreCase(UUID usuarioId, String nome);
+    Optional<Plataforma> findByUsuarioIdAndNomeIgnoreCase(UUID usuarioId, String nome);\n\n    boolean existsByUsuarioIdAndNomeIgnoreCase(UUID usuarioId, String nome);
 }
