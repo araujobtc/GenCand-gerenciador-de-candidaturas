@@ -52,6 +52,11 @@
   object-fit: contain;
 }
 
+/* Variante local do tema claro para CSS Modules */
+.onLight {
+  display: initial;
+}
+
 /* Logo padrão: tema claro */
 .onDark {
   display: none !important;
