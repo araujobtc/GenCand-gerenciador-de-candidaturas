@@ -223,7 +223,8 @@ export default function CandidaturasPage() {
             <h2 id="titulo-lista" className={ui.cardTitle} style={{ fontSize: 18 }}>Suas candidaturas</h2>
             <p className={ui.cardSub}>{filtradas.length} {periodo ? 'no período selecionado' : 'no total'}</p>
           </div>
-          <div className={styles.headActions}>\n            <Link className={ui.secondary} to="/importar/linkedin"><Icon name="enviar" />Importar LinkedIn</Link>
+          <div className={styles.headActions}>
+            <Link className={ui.secondary} to="/importar/linkedin"><Icon name="enviar" />Importar LinkedIn</Link>
             {semStatusNoPeriodo > 0 && (
               <button type="button" className={`${ui.badge} ${ui.badgeNone} ${styles.semStatusPill}`} onClick={() => { setRascunho(r => ({ ...r, status: 'SEM_STATUS' })); setAplicados(a => ({ ...a, status: 'SEM_STATUS' })); setPagina(0) }}>
                 Sem status: {semStatusNoPeriodo}

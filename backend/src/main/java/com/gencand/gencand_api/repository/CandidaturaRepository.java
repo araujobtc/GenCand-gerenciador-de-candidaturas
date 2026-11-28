@@ -15,7 +15,8 @@ import java.util.UUID;
 public interface CandidaturaRepository extends JpaRepository<Candidatura, UUID> {
     @EntityGraph(attributePaths = "plataforma")
     Page<Candidatura> findByUsuarioIdAndOculta(UUID usuarioId, boolean oculta, Pageable pageable);
-    Optional<Candidatura> findByIdAndUsuarioId(UUID id, UUID usuarioId);\n    List<Candidatura> findByUsuarioId(UUID usuarioId);
+    Optional<Candidatura> findByIdAndUsuarioId(UUID id, UUID usuarioId);
+    List<Candidatura> findByUsuarioId(UUID usuarioId);
     boolean existsByIdAndUsuarioId(UUID id, UUID usuarioId);
     long countByPlataformaId(UUID plataformaId);
 
