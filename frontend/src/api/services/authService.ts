@@ -8,6 +8,9 @@ export const authService = {
   registrar(dados: RegistroRequest): Promise<MensagemResponse> {
     return apiRequest<MensagemResponse>('/auth/register', { method: 'POST', body: dados, authenticated: false })
   },
+  solicitarAlteracaoEmail(email: string): Promise<MensagemResponse> {
+    return apiRequest<MensagemResponse>('/auth/change-email', { method: 'POST', body: { email } })
+  },
   confirmarEmail(dados: ConfirmacaoEmailRequest): Promise<MensagemResponse> {
     return apiRequest<MensagemResponse>('/auth/confirm-email', { method: 'POST', body: dados, authenticated: false })
   },

@@ -1,6 +1,8 @@
 package com.gencand.gencand_api.controller;
 
 import com.gencand.gencand_api.dto.request.ConfirmacaoEmailRequest;
+import com.gencand.gencand_api.dto.request.NovoEmailRequest;
+import com.gencand.gencand_api.security.UsuarioAtual;
 import com.gencand.gencand_api.dto.request.LoginRequest;
 import com.gencand.gencand_api.dto.request.RegistroRequest;
 import com.gencand.gencand_api.dto.request.ReenvioConfirmacaoRequest;
@@ -14,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -40,6 +43,14 @@ public class AuthController {
                 "mensagem",
                 "Se existir um cadastro pendente para esse endereço, enviaremos um novo link de confirmação."
         ));
+    }
+
+    @PostMapping("/change-email")
+    public ResponseEntity<Map<String, String>> solicitarAlteracaoEmail(
+            @Valid @RequestBody NovoEmailRequest request, @UsuarioAtual UUID usuarioId) {
+        authService.solicitarAlteracaoEmail(usuarioId, request.email());
+        return ResponseEntity.accepted().body(Map.of("mensagem",
+                "Enviamos um link de confirmação para o novo endereço. Seu e-mail atual continuará ativo até a confirmação."));
     }
 
     @PostMapping("/confirm-email")

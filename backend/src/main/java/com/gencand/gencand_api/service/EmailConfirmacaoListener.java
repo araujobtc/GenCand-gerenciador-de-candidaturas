@@ -19,7 +19,7 @@ public class EmailConfirmacaoListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void enviar(EmailConfirmacaoSolicitadoEvent evento) {
         try {
-            brevoEmailService.enviarConfirmacaoEmail(evento.destinatario(), evento.token());
+            brevoEmailService.enviarConfirmacaoEmail(evento.destinatario(), evento.token(), evento.alteracao());
         } catch (RuntimeException exception) {
             log.error("Falha ao enviar e-mail de confirmação. Verifique a configuração do Brevo e os logs do provedor.");
         }

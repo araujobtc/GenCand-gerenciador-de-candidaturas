@@ -8,6 +8,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useTheme } from '../hooks/useTheme'
 import { useWorkspace } from '../hooks/useWorkspace'
 import { emailDoToken } from '../utils/jwt'
+import { authService } from '../api/services/authService'
 import { periodoAtual, type TipoPeriodo } from '../utils/periodo'
 import type { ThemePreference } from '../theme/ThemeContext'
 import styles from './ConfiguracoesPage.module.css'
@@ -35,6 +36,10 @@ export default function ConfiguracoesPage() {
   const [salvando, setSalvando] = useState(false)
   const [sucesso, setSucesso] = useState('')
   const [tentativa, setTentativa] = useState(0)
+  const [novoEmail, setNovoEmail] = useState('')
+  const [solicitandoEmail, setSolicitandoEmail] = useState(false)
+  const [mensagemEmail, setMensagemEmail] = useState('')
+  const [erroEmail, setErroEmail] = useState('')
   useAutoLimpar(erro, setErro)
   useAutoLimpar(sucesso, setSucesso)
   const email = emailDoToken(token)
@@ -51,6 +56,23 @@ export default function ConfiguracoesPage() {
   useEffect(() => {
     if (!carregando && window.location.hash === '#conta') document.getElementById('conta')?.scrollIntoView({ block: 'center' })
   }, [carregando])
+
+  async function solicitarAlteracaoEmail() {
+    const endereco = novoEmail.trim()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(endereco)) {
+      setErroEmail('Informe um endereço de e-mail válido.')
+      setMensagemEmail('')
+      return
+    }
+    setSolicitandoEmail(true); setMensagemEmail(''); setErroEmail('')
+    try {
+      const resposta = await authService.solicitarAlteracaoEmail(endereco)
+      setMensagemEmail(resposta.mensagem)
+      setNovoEmail('')
+    } catch (err) {
+      setErroEmail(err instanceof Error ? err.message : 'Não foi possível solicitar a alteração do e-mail.')
+    } finally { setSolicitandoEmail(false) }
+  }
 
   async function salvar(e: FormEvent) {
     e.preventDefault()
@@ -150,8 +172,21 @@ export default function ConfiguracoesPage() {
             <section className={ui.card} id="conta" aria-labelledby="c-conta">
               <h2 id="c-conta" className={ui.cardTitle}>Conta</h2>
               <div className={ui.field} style={{ marginTop: 14 }}>
-                <label className={ui.label} htmlFor="c-email">E-mail</label>
+                <label className={ui.label} htmlFor="c-email">E-mail atual</label>
                 <input id="c-email" className={ui.control} value={email ?? ''} readOnly disabled />
+              </div>
+              <div className={ui.field}>
+                <label className={ui.label} htmlFor="c-novo-email">Novo e-mail</label>
+                <input id="c-novo-email" className={ui.control} type="email" value={novoEmail}
+                  onChange={e => setNovoEmail(e.target.value)} placeholder="novoemail@exemplo.com"
+                  autoComplete="email" maxLength={254} required
+                  onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); void solicitarAlteracaoEmail() } }} />
+                <p className={ui.hint}>Enviaremos um link para o novo endereço. O e-mail atual só será substituído depois que você confirmar o recebimento.</p>
+                <button type="button" className={ui.secondary} onClick={() => void solicitarAlteracaoEmail()} disabled={solicitandoEmail || !novoEmail.trim()}>
+                  {solicitandoEmail ? 'Enviando…' : 'Solicitar alteração de e-mail'}
+                </button>
+                {mensagemEmail && <Banner tom="Success" role="status">{mensagemEmail}</Banner>}
+                {erroEmail && <Banner tom="Error" role="alert">{erroEmail}</Banner>}
               </div>
               <div className={styles.accountActions}>
                 <Link to="/recuperar-senha" className={ui.secondary} onClick={() => logout()}><Icon name="cadeado" size={16} />Alterar senha</Link>

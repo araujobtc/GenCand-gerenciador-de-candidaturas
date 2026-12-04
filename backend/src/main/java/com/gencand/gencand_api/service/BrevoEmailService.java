@@ -57,23 +57,29 @@ public class BrevoEmailService {
     public void enviarRecuperacaoSenha(String destinatario, String token) {
         enviarEmail(destinatario, token, "Recuperação de senha do GenCand",
                 "/redefinir-senha?token=", "Redefinir minha senha",
-                "Este link expira em uma hora. Se você não solicitou a recuperação, ignore esta mensagem.");
+                "Este link expira em uma hora. Se você não solicitou a recuperação, ignore esta mensagem.", false);
     }
 
-    public void enviarConfirmacaoEmail(String destinatario, String token) {
-        enviarEmail(destinatario, token, ASSUNTO_CONFIRMACAO,
-                "/confirmar-email?token=", "Confirmar meu e-mail",
-                "Este link expira em 24 horas. Se você não criou uma conta, ignore esta mensagem.");
+    public void enviarConfirmacaoEmail(String destinatario, String token, boolean alteracao) {
+        enviarEmail(destinatario, token,
+                alteracao ? "Confirme seu novo e-mail no GenCand" : ASSUNTO_CONFIRMACAO,
+                "/confirmar-email?token=", alteracao ? "Confirmar meu novo e-mail" : "Confirmar meu e-mail",
+                alteracao
+                        ? "Este link expira em 24 horas. Se você não solicitou a alteração, ignore esta mensagem."
+                        : "Este link expira em 24 horas. Se você não criou uma conta, ignore esta mensagem.",
+                alteracao);
     }
 
     private void enviarEmail(String destinatario, String token, String assunto,
-                             String caminho, String textoLink, String aviso) {
+                             String caminho, String textoLink, String aviso,
+                             boolean incluirTipoAlteracao) {
         if (apiKey.isBlank() || remetenteEmail.isBlank()) {
             throw new IllegalStateException(
                     "Configure BREVO_API_KEY e BREVO_REMETENTE_EMAIL para enviar e-mails transacionais");
         }
 
-        String link = frontendUrl.replaceAll("/+$", "") + caminho + token;
+        String link = frontendUrl.replaceAll("/+$", "") + caminho + token
+                + (incluirTipoAlteracao ? "&tipo=alteracao" : "");
 
         Map<String, Object> corpo = Map.of(
                 "sender", Map.of("name", remetenteNome, "email", remetenteEmail),

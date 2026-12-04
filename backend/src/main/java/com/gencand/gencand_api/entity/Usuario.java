@@ -23,6 +23,9 @@ public class Usuario {
     @Column(name = "email", nullable = false)
     private String email;
 
+    @Column(name = "email_pendente")
+    private String emailPendente;
+
     @Column(name = "senha_hash", nullable = false)
     private String senhaHash;
 

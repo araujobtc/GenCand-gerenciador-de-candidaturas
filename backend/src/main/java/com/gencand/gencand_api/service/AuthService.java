@@ -29,6 +29,7 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Locale;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -39,6 +40,7 @@ public class AuthService {
     private static final String HASH_SENHA_DUMMY =
             "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy";
     private static final String TIPO_CONFIRMACAO_EMAIL = "CONFIRMAR_EMAIL";
+    private static final String TIPO_ALTERACAO_EMAIL = "ALTERAR_EMAIL";
     private static final String TIPO_RECUPERACAO_SENHA = "RECUPERAR_SENHA";
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -124,10 +126,45 @@ public class AuthService {
     }
 
     @Transactional
+    public void solicitarAlteracaoEmail(UUID usuarioId, String novoEmail) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Conta não encontrada"));
+        String emailNormalizado = normalizarEmail(novoEmail);
+        if (emailNormalizado.equalsIgnoreCase(usuario.getEmail())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Informe um e-mail diferente do atual");
+        }
+        if (usuarioRepository.existsByEmailIgnoreCase(emailNormalizado)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Este e-mail já está associado a outra conta");
+        }
+        Instant limite = Instant.now().minus(Duration.ofHours(1));
+        long solicitacoesRecentes = tokenUsuarioRepository.countByUsuarioIdAndTipoAndCriadoEmAfter(
+                usuarioId, TIPO_ALTERACAO_EMAIL, limite);
+        if (solicitacoesRecentes >= maxReenviosPorHora) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                    "Limite de solicitações atingido. Tente novamente mais tarde.");
+        }
+        usuario.setEmailPendente(emailNormalizado);
+        usuarioRepository.save(usuario);
+        criarTokenEAgendarEmail(usuario, TIPO_ALTERACAO_EMAIL);
+    }
+
+    @Transactional
     public void confirmarEmail(String tokenEmTexto) {
-        TokenUsuario token = buscarTokenValido(tokenEmTexto, TIPO_CONFIRMACAO_EMAIL);
+        TokenUsuario token = buscarTokenValido(tokenEmTexto, null);
         Usuario usuario = token.getUsuario();
-        usuario.setEmailConfirmado(true);
+        if (TIPO_CONFIRMACAO_EMAIL.equals(token.getTipo())) {
+            usuario.setEmailConfirmado(true);
+        } else if (TIPO_ALTERACAO_EMAIL.equals(token.getTipo())) {
+            String emailPendente = usuario.getEmailPendente();
+            if (emailPendente == null || emailPendente.isBlank()) throw tokenInvalido();
+            if (usuarioRepository.existsByEmailIgnoreCase(emailPendente)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Este e-mail já está associado a outra conta. Solicite a alteração com outro endereço.");
+            }
+            usuario.setEmail(emailPendente);
+            usuario.setEmailPendente(null);
+            usuario.setEmailConfirmado(true);
+        } else throw tokenInvalido();
         token.setUsado(true);
         usuarioRepository.save(usuario);
         tokenUsuarioRepository.save(token);
@@ -163,7 +200,7 @@ public class AuthService {
     private TokenUsuario buscarTokenValido(String tokenEmTexto, String tipo) {
         TokenUsuario token = tokenUsuarioRepository.findByTokenHash(hashToken(tokenEmTexto))
                 .orElseThrow(() -> tokenInvalido());
-        if (!tipo.equals(token.getTipo())
+        if ((tipo != null && !tipo.equals(token.getTipo()))
                 || Boolean.TRUE.equals(token.getUsado())
                 || token.getExpiraEm() == null
                 || !token.getExpiraEm().isAfter(Instant.now())) {
@@ -218,8 +255,10 @@ public class AuthService {
         token.setExpiraEm(Instant.now().plus(Duration.ofHours(24)));
         token.setUsado(false);
         tokenUsuarioRepository.save(token);
+        boolean alteracao = TIPO_ALTERACAO_EMAIL.equals(tipo);
+        String destinatario = alteracao ? usuario.getEmailPendente() : usuario.getEmail();
         eventPublisher.publishEvent(new EmailConfirmacaoSolicitadoEvent(
-                usuario.getEmail(), tokenEmTexto));
+                destinatario, tokenEmTexto, alteracao));
     }
 
     private void criarTokenEAgendarRecuperacao(Usuario usuario) {
